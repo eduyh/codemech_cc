@@ -86,11 +86,11 @@ interface MissionDraft {
 function rejectReasonLabel(reason: FailedAttemptRejectReason): string | null {
   switch (reason) {
     case 'empty_program':
-      return 'プログラムが空（初期移動・命令なし）のため失敗回数にカウントされませんでした。';
+      return '命令が空（移動や動作がない状態）のため、試行回数には数えられませんでした。何か命令を追加して試してみましょう。';
     case 'unchanged_starter':
-      return '課題の初期状態から変更されていないため失敗回数にカウントされませんでした。';
+      return '最初の状態のままだと試行回数に数えられません。プログラムや装備を書き換えて実行してみましょう。';
     case 'duplicate_attempt':
-      return '前回と同じ内容のプログラムでの再実行のためカウントされませんでした（別の修正を試してください）。';
+      return '前回とまったく同じ内容での再実行だったため、試行回数に数えられませんでした（別の修正を試してみましょう）。';
     default:
       return null;
   }
@@ -397,7 +397,7 @@ export function CurriculumPanel({
           {activeMission.subtitle} （テーマ: <strong>{activeMission.csConcept}</strong>）
         </p>
         <div className="cm-curr-goal">
-          <strong>達成目標:</strong> {activeMission.goal}
+          <strong>クリア目標:</strong> {activeMission.goal}
         </div>
 
         <div className="cm-curr-hint-wrap">
@@ -453,7 +453,7 @@ export function CurriculumPanel({
 
           {!modelAnswerUnlocked ? (
             <div className="cm-curr-answer-locked-note">
-              ヒントを閲覧した上で、空や初期状態・同一プログラムの再実行ではない<strong>5通りの誤った修正案</strong>を実行すると模範解答が表示されます。
+              ヒントを見たうえで、プログラムを書き換えて <strong>5 通り</strong>試すと模範解答を見られるようになります（空のままや、前回とまったく同じ内容の再実行は数に入りません）。
             </div>
           ) : (
             <div className="cm-curr-answer-body">
@@ -489,7 +489,7 @@ export function CurriculumPanel({
             <div className="cm-curr-res-head">
               {lastResult.passed
                 ? `合格！ ${activeMission.stageCode} クリア`
-                : '未達成 — 条件とヒントを確認してください'}
+                : 'まだクリアできていません — 下のチェック項目とヒントを確認してみましょう'}
               <span>({lastResult.durationSec.toFixed(1)}s)</span>
             </div>
             <ul className="cm-curr-checklist">
@@ -527,7 +527,7 @@ export function CurriculumPanel({
             )}
           </div>
           <span className="cm-curr-wb-note">
-            変更内容はそのままこの課題専用に保存され、右のバトル画面にも即時反映されます
+            編集した内容はこの課題専用に自動保存され、右のバトル画面にもすぐ反映されます
           </span>
         </div>
 

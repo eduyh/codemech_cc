@@ -499,51 +499,26 @@ export function buildCurriculumMissionScenario(
       }
     );
   } else if (missionId === 'p2_1_flank_rear') {
-    const fortress = makeTrainingTargetMech(PRESET_ABH, 0.25, '正面重装甲砲台', {
-      rightArmWeapon: 'small_laser',
+    const fortress = makeTrainingTargetMech(PRESET_ABL, 0.22, '正面重装甲砲台', {
+      rightArmWeapon: 'arm_none',
       leftArmWeapon: 'arm_none',
-      rightShoulderWeapon: 'shd_none',
+      rightShoulderWeapon: 'small_laser',
       leftShoulderWeapon: 'shd_none',
       boosterEnabled: false,
     });
     fortress.weaponGroups = {
-      G1: ['rightArm'],
-      G2: ['rightArm'],
-      G3: ['rightArm'],
-      G4: ['rightArm'],
+      G1: ['rightShoulder'],
+      G2: ['rightShoulder'],
+      G3: ['rightShoulder'],
+      G4: ['rightShoulder'],
     };
     fortress.armor.torsoFront = 420;
     fortress.armor.rightShoulderFront = 320;
     fortress.armor.leftShoulderFront = 320;
-    fortress.armor.torsoRear = 12;
-    fortress.armor.rightShoulderRear = 10;
-    fortress.armor.leftShoulderRear = 10;
-    const turretPilot: PilotProfile = {
-      version: 2,
-      id: 'pilot_slow_turret',
-      name: '固定砲台AI',
-      grid: {
-        gridSize: 6,
-        cells: [
-          { row: 0, col: 0, op: 'start', dir: 'S' },
-          { row: 1, col: 0, op: 'call_s1', dir: 'S', target: 'main', durationSec: 0.7 },
-        ],
-      },
-    };
-    fortress.subroutines = fortress.subroutines.map((s) =>
-      s.slotId === 'S1'
-        ? {
-            slotId: 'S1',
-            name: '固定砲撃',
-            gridSize: 4,
-            cells: [
-              { row: 0, col: 0, op: 'start', dir: 'E' },
-              { row: 0, col: 1, op: 'torso_center', dir: 'E' },
-              { row: 0, col: 2, op: 'fire_group_1', dir: 'S', durationSec: 0.6 },
-            ],
-          }
-        : s
-    );
+    fortress.armor.torsoRear = 10;
+    fortress.armor.rightShoulderRear = 8;
+    fortress.armor.leftShoulderRear = 8;
+    const turretPilot = makeStationaryTargetPilot();
     entries.push(
       {
         id: 'player',
@@ -551,7 +526,7 @@ export function buildCurriculumMissionScenario(
         teamId: 'T_PLAYER',
         blueprint: playerMech,
         pilot: playerPilot,
-        spawnOverride: { x: 355, y: 400, yaw: 0 },
+        spawnOverride: { x: 300, y: 565, yaw: 0 },
       },
       {
         id: 'enemy_fortress',
@@ -559,7 +534,7 @@ export function buildCurriculumMissionScenario(
         teamId: 'T_ENEMY',
         blueprint: fortress,
         pilot: turretPilot,
-        spawnOverride: { x: 355, y: 215, yaw: 180 },
+        spawnOverride: { x: 300, y: 485, yaw: 180 },
       }
     );
   } else if (missionId === 'p2_2_leg_sweep') {
@@ -589,7 +564,7 @@ export function buildCurriculumMissionScenario(
       }
     );
   } else if (missionId === 'p2_3_arm_shield') {
-    const armHeavy = makeTrainingTargetMech(PRESET_ABH, 0.45, '右腕高火力機', {
+    const armHeavy = makeTrainingTargetMech(PRESET_ABH, 0.36, '右腕高火力機', {
       rightArmWeapon: 'ac10',
       leftArmWeapon: 'arm_none',
       rightShoulderWeapon: 'shd_none',
@@ -601,8 +576,8 @@ export function buildCurriculumMissionScenario(
       G3: ['rightArm'],
       G4: ['rightArm'],
     };
-    armHeavy.armor.rightArm = 35;
-    armHeavy.armor.torsoFront = 180;
+    armHeavy.armor.rightArm = 30;
+    armHeavy.armor.torsoFront = 95;
     entries.push(
       {
         id: 'player',
@@ -610,6 +585,7 @@ export function buildCurriculumMissionScenario(
         teamId: 'T_PLAYER',
         blueprint: playerMech,
         pilot: playerPilot,
+        spawnOverride: { x: 525, y: 425, yaw: 0 },
       },
       {
         id: 'enemy_1',
@@ -617,6 +593,7 @@ export function buildCurriculumMissionScenario(
         teamId: 'T_ENEMY',
         blueprint: armHeavy,
         pilot: makeBasicTrainingPilot(165),
+        spawnOverride: { x: 525, y: 260, yaw: 180 },
       }
     );
   } else if (missionId === 'p2_4_crit_combo') {
@@ -698,13 +675,27 @@ export function buildCurriculumMissionScenario(
       }
     );
   } else if (missionId === 'p2_7_indirect_lrm') {
-    // Ally spotter sees enemy behind twin_mesas central spire (x=300, y=300)
+    // Ally spotter stays stationary beside bldg_s (15m cover) with clear LOS to enemy_cover
     const spotter = makeTrainingTargetMech(PRESET_ABL, 0.85, '前衛観測スカウト', {
       rightShoulderWeapon: 'bap_probe',
       leftShoulderWeapon: 'shd_none',
     });
     spotter.weaponGroups = { G1: [], G2: [], G3: [], G4: [] };
-    const coverTarget = makeTrainingTargetMech(PRESET_ABC, 0.42, '遮蔽裏固定砲台', {
+    spotter.subroutines = spotter.subroutines.map((s) =>
+      s.slotId === 'S1'
+        ? {
+            slotId: 'S1',
+            name: '定点観測',
+            gridSize: 4,
+            cells: [
+              { row: 0, col: 0, op: 'start', dir: 'E' },
+              { row: 0, col: 1, op: 'move_stop', dir: 'E' },
+              { row: 0, col: 2, op: 'torso_track', dir: 'S' },
+            ],
+          }
+        : s
+    );
+    const coverTarget = makeTrainingTargetMech(PRESET_ABL, 0.18, '遮蔽裏固定砲台', {
       rightShoulderWeapon: 'small_laser',
       leftShoulderWeapon: 'shd_none',
     });
@@ -716,7 +707,7 @@ export function buildCurriculumMissionScenario(
         teamId: 'T_PLAYER',
         blueprint: playerMech,
         pilot: playerPilot,
-        spawnOverride: { x: 300, y: 485, yaw: 0 },
+        spawnOverride: { x: 300, y: 495, yaw: 0 },
       },
       {
         id: 'ally_spotter',
@@ -731,11 +722,11 @@ export function buildCurriculumMissionScenario(
             gridSize: 6,
             cells: [
               { row: 0, col: 0, op: 'start', dir: 'S' },
-              { row: 1, col: 0, op: 'call_s3', dir: 'S', target: 'main', param: 220, durationSec: 0.7 },
+              { row: 1, col: 0, op: 'call_s1', dir: 'S', target: 'main', durationSec: 0.7 },
             ],
           },
         },
-        spawnOverride: { x: 465, y: 180, yaw: 260 },
+        spawnOverride: { x: 380, y: 255, yaw: 255 },
       },
       {
         id: 'enemy_cover',
@@ -743,19 +734,65 @@ export function buildCurriculumMissionScenario(
         teamId: 'T_ENEMY',
         blueprint: coverTarget,
         pilot: makeStationaryTargetPilot(),
-        spawnOverride: { x: 300, y: 120, yaw: 180 },
+        spawnOverride: { x: 300, y: 270, yaw: 180 },
       }
     );
   } else if (missionId === 'p2_8_ams_defense') {
-    const lrmBoat = makeTrainingTargetMech(PRESET_ABC, 0.48, 'LRM弾幕試験機', {
+    const lrmBoat = makeTrainingTargetMech(PRESET_ABC, 0.36, 'LRM弾幕試験機', {
+      rightArmWeapon: 'arm_none',
+      leftArmWeapon: 'arm_none',
       rightShoulderWeapon: 'lrm10',
       leftShoulderWeapon: 'lrm10',
     });
+    lrmBoat.extraAmmo = { rightShoulder: 2, leftShoulder: 2 };
     lrmBoat.weaponGroups = {
-      G1: ['rightShoulder'],
-      G2: ['leftShoulder'],
+      G1: ['rightShoulder', 'leftShoulder'],
+      G2: ['rightShoulder', 'leftShoulder'],
       G3: ['rightShoulder'],
       G4: ['rightShoulder', 'leftShoulder'],
+    };
+    lrmBoat.subroutines = lrmBoat.subroutines.map((s) => {
+      if (s.slotId === 'S1') {
+        return {
+          slotId: 'S1',
+          name: 'LRM連斉射',
+          gridSize: 4,
+          cells: [
+            { row: 0, col: 0, op: 'start', dir: 'E' },
+            { row: 0, col: 1, op: 'torso_track', dir: 'E' },
+            { row: 0, col: 2, op: 'if_target_locked', dir: 'E', elseDir: 'S' },
+            { row: 0, col: 3, op: 'fire_group_1', dir: 'S', durationSec: 0.45 },
+            { row: 1, col: 2, op: 'wait', dir: 'S', durationSec: 0.15 },
+          ],
+        };
+      }
+      if (s.slotId === 'S3') {
+        return {
+          slotId: 'S3',
+          name: '遠距離維持',
+          gridSize: 4,
+          cells: [
+            { row: 0, col: 0, op: 'start', dir: 'E' },
+            { row: 0, col: 1, op: 'if_enemy_dist_lt', dir: 'E', elseDir: 'S', param: 240 },
+            { row: 0, col: 2, op: 'move_retreat', dir: 'S' },
+            { row: 1, col: 1, op: 'move_stop', dir: 'S' },
+          ],
+        };
+      }
+      return s;
+    });
+    const lrmPilot: PilotProfile = {
+      version: 2,
+      id: 'pilot_lrm_barrage',
+      name: 'LRM弾幕AI',
+      grid: {
+        gridSize: 6,
+        cells: [
+          { row: 0, col: 0, op: 'start', dir: 'S' },
+          { row: 1, col: 0, op: 'call_s3', dir: 'E', target: 'main', durationSec: 0.25 },
+          { row: 1, col: 1, op: 'call_s1', dir: 'S', target: 'main', durationSec: 0.55 },
+        ],
+      },
     };
     entries.push(
       {
@@ -764,13 +801,15 @@ export function buildCurriculumMissionScenario(
         teamId: 'T_PLAYER',
         blueprint: playerMech,
         pilot: playerPilot,
+        spawnOverride: { x: 110, y: 490, yaw: 90 },
       },
       {
         id: 'enemy_1',
         name: 'LRM弾幕試験機',
         teamId: 'T_ENEMY',
         blueprint: lrmBoat,
-        pilot: makeBasicTrainingPilot(340),
+        pilot: lrmPilot,
+        spawnOverride: { x: 470, y: 490, yaw: 270 },
       }
     );
   } else if (missionId === 'p2_9_ecm_hunter') {
@@ -941,7 +980,7 @@ export function verifyCurriculumMission(
   switch (missionId) {
     case 'p1_1_capture_walk':
       checklist.push({
-        label: 'S1 (4×4) に前進命令 (`move_approach`) が組み込まれている',
+        label: 'S1 (4×4) に前進する命令（脚:接近）が組み込まれている',
         ok: s1Active.some((c) => c.op === 'move_approach'),
       });
       break;
@@ -958,13 +997,13 @@ export function verifyCurriculumMission(
       break;
     case 'p1_4_range_branch':
       checklist.push({
-        label: 'S1 (4×4) に距離/条件分岐 (`if_*`) を用いた武器切替がある',
+        label: 'S1 (4×4) に距離・条件分岐を使った武器の切り替えが組まれている',
         ok: s1Active.some((c) => c.op.startsWith('if_')) && s1Active.length >= 4,
       });
       break;
     case 'p1_5_jump_wall':
       checklist.push({
-        label: 'S1 (4×4) に `if_obstacle_ahead` と `move_jump` が組み込まれている',
+        label: 'S1 (4×4) に「前方障害?」と「脚:跳躍」が組み込まれている',
         ok:
           s1Active.some((c) => c.op === 'if_obstacle_ahead') &&
           s1Active.some((c) => c.op === 'move_jump'),
@@ -972,7 +1011,7 @@ export function verifyCurriculumMission(
       break;
     case 'p1_6_moving_balloons':
       checklist.push({
-        label: 'S1 (4×4) に視界判定 (`if_enemy_in_sight`) と追尾・射撃がある',
+        label: 'S1 (4×4) に視界の判定（視界敵?）と追尾・射撃が組まれている',
         ok:
           s1Active.some((c) => c.op === 'if_enemy_in_sight') &&
           s1Active.some((c) => c.op === 'torso_track') &&
@@ -981,7 +1020,7 @@ export function verifyCurriculumMission(
       break;
     case 'p1_7_rapid_loop':
       checklist.push({
-        label: 'S1 から固定待機 (`wait`) を除き、射撃可否分岐ループを組んでいる',
+        label: 'S1 から固定の待機 (WAIT) を外し、発射可能か調べるループを組んでいる',
         ok:
           !s1Active.some((c) => c.op === 'wait') &&
           s1Active.some((c) => c.op.startsWith('if_')) &&
@@ -990,7 +1029,7 @@ export function verifyCurriculumMission(
       break;
     case 'p1_8_heat_hysteresis':
       checklist.push({
-        label: 'S1 に熱分岐 (`if_heat_above` 等) と `emergency_cool` による冷却ループがある',
+        label: 'S1 にオーバーライドを使わず、熱の条件分岐と「緊急冷却」のループを組んでいる',
         ok:
           s1Active.some((c) => c.op === 'if_heat_above') &&
           s1Active.some((c) => c.op === 'emergency_cool') &&
@@ -999,7 +1038,7 @@ export function verifyCurriculumMission(
       break;
     case 'p1_9_zone_and_pop':
       checklist.push({
-        label: 'S1 に距離判定 (`if_enemy_dist_lt` 等) と停止占領 (`move_stop`) がある',
+        label: 'S1 に距離判定（距離<? など）と停止（脚:停止）が組まれている',
         ok:
           s1Active.some((c) => c.op === 'if_enemy_dist_lt' || c.op === 'if_enemy_dist_gt') &&
           s1Active.some((c) => c.op === 'move_stop'),
@@ -1008,7 +1047,7 @@ export function verifyCurriculumMission(
     case 'p1_10_pilot_6x6':
     case 'p1_12_part1_exam':
       checklist.push({
-        label: 'パイロット 6×6 で 2 種類以上のサブルーチン (`CALL S*`) を呼び分けている',
+        label: 'パイロット 6×6 で 2 種類以上のサブルーチン（CALL S*）を呼び分けている',
         ok: distinctCalls.size >= 2,
       });
       break;
@@ -1020,26 +1059,26 @@ export function verifyCurriculumMission(
           .map((c) => c.param)
       );
       checklist.push({
-        label: 'サブルーチン内で `ARG使用` を有効化し、パイロットから異なる引数を渡している',
+        label: 'サブルーチン内で「ARG使用」を有効にし、パイロットから異なる引数を渡している',
         ok: hasUseArg && argParams.size >= 2,
       });
       break;
     }
     case 'p2_1_flank_rear':
       checklist.push({
-        label: 'サブルーチン内に旋回移動 (`move_circle`) が組み込まれている',
+        label: 'サブルーチン内に旋回移動（脚:周回）が組み込まれている',
         ok: allSubCells.some((c) => c.op === 'move_circle'),
       });
       break;
     case 'p2_2_leg_sweep':
       checklist.push({
-        label: '射撃マスの狙点が `legs (脚)` に設定されている',
+        label: '射撃マスの狙点が「脚」に設定されている',
         ok: allSubCells.some((c) => c.op.startsWith('fire_') && c.aimPoint === 'legs'),
       });
       break;
     case 'p2_3_arm_shield':
       checklist.push({
-        label: '`if_right_armor_weaker` ＋ 腰ひねり防御と狙点 `arms (腕)` を組んでいる',
+        label: '「右脆い?」＋腰ひねり防御と、射撃の狙点「腕」を組み合わせている',
         ok:
           allSubCells.some((c) => c.op === 'if_right_armor_weaker') &&
           allSubCells.some((c) => c.op === 'torso_twist_l' || c.op === 'torso_twist_r') &&
@@ -1070,14 +1109,14 @@ export function verifyCurriculumMission(
         activeSubCells.some((c) => c.op === 'fire_alpha') ||
         new Set(activeSubCells.filter((c) => c.op.startsWith('fire_')).map((c) => c.op)).size >= 2;
       checklist.push({
-        label: '外装削り用レーザー等と `mg_light` / `lbx_shotgun` を併用して両方発射している',
+        label: '外装を削るレーザー等と「マシンガン」または「散弾砲」を両方発射している',
         ok: hasCritWep && hasStripWep && firesBoth,
       });
       break;
     }
     case 'p2_5_garage_rebuild':
       checklist.push({
-        label: '中央胴の前装甲が後装甲より厚く、追加ヒートシンク ≥ 1 になっている',
+        label: '中央胴(前) の装甲が 中央胴(後) より厚く、追加放熱シンクが 1 基以上ある',
         ok:
           playerMech.armor.torsoFront > playerMech.armor.torsoRear &&
           (playerMech.extraHeatSinks ?? 0) >= 1,
@@ -1093,14 +1132,14 @@ export function verifyCurriculumMission(
         .filter((s) => calledSlots.has(s.slotId))
         .flatMap((s) => s.cells ?? []);
       checklist.push({
-        label: '距離維持 (`move_maintain`) または後退 (`move_retreat`) でアウトレンジ制御している',
+        label: '「脚:後退」などの距離制御で相手の射程外を保っている',
         ok: calledSubCells.some((c) => c.op === 'move_maintain' || c.op === 'move_retreat'),
       });
       break;
     }
     case 'p2_7_indirect_lrm':
       checklist.push({
-        label: 'LRM 装備およびロック完了分岐 (`if_target_locked`) が組み込まれている',
+        label: '遠距離ミサイルを装備し、「ロック完了?」の条件分岐を組み込んでいる',
         ok:
           [playerMech.parts.rightShoulderWeapon, playerMech.parts.leftShoulderWeapon].some((w) =>
             w.startsWith('lrm')
@@ -1113,7 +1152,7 @@ export function verifyCurriculumMission(
         playerMech.parts.leftShoulderWeapon,
       ].some((w) => Boolean(getWeaponSpec(w).providesAms));
       checklist.push({
-        label: 'AMS を装備し、パイロットに `if_incoming_missile` 回避分岐がある',
+        label: 'AMS 迎撃装置を装備し、パイロットに「ミサイル飛来?」の回避分岐がある',
         ok: hasAms && pilotCells.some((c) => c.op === 'if_incoming_missile'),
       });
       break;
@@ -1129,21 +1168,21 @@ export function verifyCurriculumMission(
         (w) => w === 'ppc' || Boolean(getWeaponSpec(w).providesBap)
       );
       checklist.push({
-        label: 'BAP 探知モジュールまたは `ppc` (EMP) を搭載している',
+        label: 'シーカーポッド系装備または「荷電粒子砲」を搭載している',
         ok: hasBapOrPpc,
       });
       break;
     }
     case 'p2_10_pilot_transfer':
       checklist.push({
-        label: '汎用パイロット 6×6 に 2 種類以上のサブルーチン呼出しがある',
+        label: 'パイロット 6×6 に 2 種類以上のサブルーチン呼び出しがある',
         ok: distinctCalls.size >= 2,
       });
       break;
     case 'p2_11_squad_180t':
     case 'p2_12_graduation_match':
       checklist.push({
-        label: '3機合計 180t 規制内に収まっている（僚機 35t+55t と合わせて自機 ≤ 90t）',
+        label: '3機合計 180t 以内に収まっている（味方 35t＋55t と合わせて自機 90t 以下）',
         ok: stats.totalWeight <= 90,
       });
       checklist.push({
@@ -1197,7 +1236,7 @@ export function verifyCurriculumMission(
         (e.partId === 'rightLeg' || e.partId === 'leftLeg')
     );
     checklist.push({
-      label: '実際に敵機の脚部 (`rightLeg` / `leftLeg`) を破壊した',
+      label: '実際に敵機の脚（右脚または左脚）を破壊した',
       ok: brokeLeg,
     });
   } else if (missionId === 'p2_10_pilot_transfer') {
@@ -1257,11 +1296,27 @@ export function verifyCurriculumMission(
     });
   }
 
+  if (missionId === 'p2_1_flank_rear') {
+    const hadRearHit = sim.events.some(
+      (e) => e.actorId === 'player' && e.type === 'hit' && e.face === 'rear'
+    );
+    checklist.push({
+      label: '敵の背後（薄い背面装甲）に攻撃を命中させた',
+      ok: hadRearHit,
+    });
+  }
+
   if (entries.some((e) => e.isBalloon)) {
     const allBalloonsCleared = !sim.mechs.some((m) => m.teamId !== 'T_PLAYER' && m.alive);
     checklist.push({
       label: 'すべての標的バルーンを時間内に撃破した',
       ok: allBalloonsCleared,
+    });
+  } else if (entries.some((e) => e.teamId !== 'T_PLAYER')) {
+    const allEnemiesCleared = !sim.mechs.some((m) => m.teamId !== 'T_PLAYER' && m.alive);
+    checklist.push({
+      label: 'すべての敵機を時間内に撃破した',
+      ok: allEnemiesCleared,
     });
   }
 
